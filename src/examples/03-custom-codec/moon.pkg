@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moonimage",
+}
+
+pkgtype(kind: "executable")

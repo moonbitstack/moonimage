@@ -53,7 +53,7 @@
 
   <div class="api">
     <nav aria-label="Packages">
-        <a href="#moonimage" title="Every format, one door">moonimage<span>4</span></a>
+        <a href="#moonimage" title="Every format, one door">moonimage<span>17</span></a>
         <a href="#raster" title="Pictures and pixels">raster<span>78</span></a>
         <a href="#avif" title="AVIF">avif<span>49</span></a>
         <a href="#bmp" title="Windows bitmap">bmp<span>5</span></a>
@@ -76,6 +76,63 @@
     <section class="pkg" id="moonimage">
       <h2>moonimage <span>Every format, one door</span></h2>
       <p>Format detection, decoding, encoding and animation, all of it delegating to the packages below.</p>
+      <div class="entry">
+        <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> BuiltinCodec</code>
+        <div class="doc"><p>Built-in <code>Codec</code> adapter wrapping one <code>@raster.Format</code> variant.</p></div>
+        <ul class="fields">
+          <li><b>format</b><span>@raster.Format</span> <em>The built-in raster format handled by this codec.</em></li>
+        </ul>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> BuiltinCodec::new(format : @raster.Format) -&gt; BuiltinCodec</code>
+          <div class="doc"><p>Create a <code>BuiltinCodec</code> for <code>format</code>.</p></div>
+        </div>
+      </div>
+      <div class="entry">
+        <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> CodecRegistry</code>
+        <div class="doc"><p>Mutable registry of image codecs supporting detection, lookup by name or extension, and priority registration of custom third-party <code>&amp;Codec</code> impls.</p></div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::decode(self : CodecRegistry, bytes : BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -&gt; @raster.Image raise @raster.Refused</code>
+          <div class="doc"><p>Detect and decode a still image through the registry.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::decode_animation(self : CodecRegistry, bytes : BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -&gt; @raster.Animation raise @raster.Refused</code>
+          <div class="doc"><p>Detect and decode an animation through the registry.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::detect(self : CodecRegistry, bytes : BytesView) -&gt; &amp;Codec?</code>
+          <div class="doc"><p>Detect the first registered codec whose <code>sniff</code> matches <code>bytes</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::empty() -&gt; CodecRegistry</code>
+          <div class="doc"><p>Create an empty codec registry.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::encode(self : CodecRegistry, image : @raster.Image, format_name : StringView) -&gt; Bytes raise @raster.Refused</code>
+          <div class="doc"><p>Encode a still image using the codec named <code>format_name</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::encode_animation(self : CodecRegistry, animation : @raster.Animation, format_name : StringView) -&gt; Bytes raise @raster.Refused</code>
+          <div class="doc"><p>Encode an animation using the codec named <code>format_name</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::find(self : CodecRegistry, name : StringView) -&gt; &amp;Codec?</code>
+          <div class="doc"><p>Look up a registered codec by canonical name or extension (case-insensitive).</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::names(self : CodecRegistry) -&gt; Array[String]</code>
+          <div class="doc"><p>Return the canonical names of all registered codecs in priority order.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::register(self : CodecRegistry, codec : &amp;Codec) -&gt; Unit</code>
+          <div class="doc"><p>Register a codec at highest priority, replacing any existing codec with the same canonical <code>name()</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> CodecRegistry::standard() -&gt; CodecRegistry</code>
+          <div class="doc"><p>Create a registry pre-populated with all 19 built-in <code>moonimage</code> formats.</p></div>
+        </div>
+      </div>
       <div class="group"><span class="kind">functions</span></div>
       <div class="entry">
         <span class="kind">function</span>

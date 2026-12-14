@@ -16,7 +16,7 @@ the library runs on all four backends, including in a browser.
 ## Installing
 
 ```bash
-moon add moonbitstack/moonimage@0.1.2
+moon add moonbitstack/moonimage@0.3.0
 ```
 
 ```moonbit
@@ -208,3 +208,7 @@ test {
   puts the alpha in the fourth byte of each thirty-two bit pixel, where every
   other reader sees padding; this library reads it back, and everyone else sees
   the colour.
+- **Custom formats plug into `Codec` and `CodecRegistry`.** Implement `Codec`
+  (`name`, `extensions`, `mime`, `sniff`, `decode`, and optionally `encode` /
+  `decode_animation` / `encode_animation`) and call `CodecRegistry::register` on
+  `CodecRegistry::standard()` to add new codecs or override built-ins by name.

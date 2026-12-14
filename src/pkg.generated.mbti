@@ -17,6 +17,25 @@ pub fn encode_animation(@raster.Animation, @raster.Format) -> Bytes raise @raste
 // Errors
 
 // Types and methods
+pub struct BuiltinCodec {
+  format : @raster.Format
+}
+pub fn BuiltinCodec::new(@raster.Format) -> Self
+pub impl Codec for BuiltinCodec
+
+pub struct CodecRegistry {
+  // private fields
+}
+pub fn CodecRegistry::decode(Self, BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -> @raster.Image raise @raster.Refused
+pub fn CodecRegistry::decode_animation(Self, BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -> @raster.Animation raise @raster.Refused
+pub fn CodecRegistry::detect(Self, BytesView) -> &Codec?
+pub fn CodecRegistry::empty() -> Self
+pub fn CodecRegistry::encode(Self, @raster.Image, StringView) -> Bytes raise @raster.Refused
+pub fn CodecRegistry::encode_animation(Self, @raster.Animation, StringView) -> Bytes raise @raster.Refused
+pub fn CodecRegistry::find(Self, StringView) -> &Codec?
+pub fn CodecRegistry::names(Self) -> Array[String]
+pub fn CodecRegistry::register(Self, &Codec) -> Unit
+pub fn CodecRegistry::standard() -> Self
 
 // Type aliases
 pub using @raster {type Animation}
@@ -54,3 +73,13 @@ pub using @raster {type Sampling}
 pub using @raster {type Text}
 
 // Traits
+pub(open) trait Codec {
+  fn name(Self) -> String
+  fn extensions(Self) -> Array[String]
+  fn mime(Self) -> String
+  fn sniff(Self, BytesView) -> Bool
+  fn decode(Self, BytesView, limits~ : @raster.Limits) -> @raster.Image raise @raster.Refused
+  fn decode_animation(Self, BytesView, limits~ : @raster.Limits) -> @raster.Animation raise @raster.Refused = _
+  fn encode(Self, @raster.Image) -> Bytes raise @raster.Refused = _
+  fn encode_animation(Self, @raster.Animation) -> Bytes raise @raster.Refused = _
+}

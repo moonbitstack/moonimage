@@ -559,6 +559,25 @@ that can see a difference of one at the halfway point.
 | `farbfeld.decode`, `farbfeld.encode` | farbfeld |
 | `dds.decode`, `dds.Block` | block-compressed textures, read |
 | `avif.decode`, `avif.decode_planes`, `avif.decode_frame` | AVIF, as RGBA or as the three planes the bitstream carries |
+| `Codec`, `BuiltinCodec`, `CodecRegistry` | open codec trait and priority registry for custom or overridden formats |
+
+## Custom codecs
+
+Implement `Codec` and register it on `CodecRegistry` to support custom formats or override a built-in decoder:
+
+```moonbit
+test {
+  let reg = @moonimage.CodecRegistry::standard()
+  let img = @moonimage.Image::new(2, 2, @moonimage.PixelFormat::Rgba8)
+  let bytes = reg.encode(img, "qoi")
+  let back = reg.decode(bytes[:])
+  assert_eq(back.width, 2)
+}
+```
+
+## Conformance
+
+Every written format is round-tripped against Pillow, `libtiff`, `openexr-images`, Netpbm, and the `image` crate in CI (`conformance`), and `src/laws` proves stride, bounds, clamping, and limit invariants with `moon prove`.
 
 ## Licence
 
