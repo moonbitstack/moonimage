@@ -1,6 +1,6 @@
 name = "moonbitstack/moonimage"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -102,7 +102,7 @@ description = "Image codecs for MoonBit: PNG, JPEG, GIF, WebP, BMP, TGA, QOI, TI
 source = "src"
 
 import {
-  "moonbitstack/moonzip@0.5.1",
+  "moonbitstack/moonzip@0.5.2",
   "moonbitstack/moonrgba@0.2.3",
   "moonbitstack/moonbase@0.5.3",
 }
