@@ -16,7 +16,7 @@ the library runs on all four backends, including in a browser.
 ## Installing
 
 ```bash
-moon add moonbitstack/moonimage@0.3.0
+moon add moonbitstack/moonimage@0.3.1
 ```
 
 ```moonbit
