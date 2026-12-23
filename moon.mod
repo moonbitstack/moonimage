@@ -1,6 +1,6 @@
 name = "moonbitstack/moonimage"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -94,7 +94,9 @@ keywords = [
   "metadata",
   "thumbnail",
   "texture",
-  "moonbit",
+  "image-rs",
+  "pillow",
+  "stb-image",
 ]
 
 description = "Image codecs for MoonBit: PNG, JPEG, GIF, WebP, BMP, TGA, QOI, TIFF, ICO, PNM, Radiance HDR, OpenEXR, farbfeld, DDS, PCX, SGI and Sun raster read and written, and AVIF read, with the pixel arithmetic, filters and colour between them."
@@ -102,7 +104,7 @@ description = "Image codecs for MoonBit: PNG, JPEG, GIF, WebP, BMP, TGA, QOI, TI
 source = "src"
 
 import {
-  "moonbitstack/moonzip@0.6.0",
-  "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moonbase@0.6.0",
+  "moonbitstack/moonzip@0.7.0",
+  "moonbitstack/moonrgba@0.3.0",
+  "moonbitstack/moonbase@0.7.0",
 }

@@ -99,7 +99,7 @@ def scan_source(package_dir: Path):
             decl = lines[i].strip()
             paragraphs = doc_paragraphs(block)
 
-            struct = re.match(r"pub(?:\(all\))? (struct|enum|suberror) ([A-Za-z_][A-Za-z0-9_]*)", decl)
+            struct = re.match(r"(?:pub(?:\(all\))? )?(struct|enum|suberror) ([A-Za-z_][A-Za-z0-9_]*)", decl)
             function = re.match(r"pub fn ([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)?)", decl)
             value = re.match(r"pub let ([A-Za-z_][A-Za-z0-9_]*)", decl)
 
@@ -204,7 +204,14 @@ def parse_mbti(path: Path):
         if not stripped or stripped.startswith("//"):
             continue
 
-        if stripped.startswith(("pub(all) struct ", "pub struct ")):
+        if stripped.startswith(("pub(all) struct ", "pub struct ", "struct ", "type ")):
+            if stripped.startswith("type "):
+                name = stripped.split("type ", 1)[1].split(" {")[0].strip()
+                current = Entry("struct", name)
+                entries.append(current)
+                by_name[name] = current
+                current = None
+                continue
             name = stripped.split("struct ", 1)[1].split(" {")[0].strip()
             current = Entry("struct", name)
             entries.append(current)

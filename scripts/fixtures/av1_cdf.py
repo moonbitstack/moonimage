@@ -388,7 +388,7 @@ def main() -> None:
         "--cc", default=os.environ.get("CC", "cc"), help="the C compiler"
     )
     parser.add_argument(
-        "--out", type=Path, default=ROOT / "src/avif/cdf_tables.mbt"
+        "--out", type=Path, default=ROOT / "src/avif/cdftab.mbt"
     )
     args = parser.parse_args()
 

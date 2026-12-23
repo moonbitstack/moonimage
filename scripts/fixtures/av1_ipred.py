@@ -380,7 +380,7 @@ def main() -> int:
     output = compile_and_run(source, arguments.cc)
     records, tables = parse(output)
     write_module(arguments.out, records)
-    write_tables(arguments.out.parent / "ipred_tables.mbt", tables)
+    write_tables(arguments.out.parent / "ipredtab.mbt", tables)
     return 0
 
 

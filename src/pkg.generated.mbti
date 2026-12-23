@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonimage"
 
 import {
@@ -23,9 +23,7 @@ pub struct BuiltinCodec {
 pub fn BuiltinCodec::new(@raster.Format) -> Self
 pub impl Codec for BuiltinCodec
 
-pub struct CodecRegistry {
-  // private fields
-}
+type CodecRegistry
 pub fn CodecRegistry::decode(Self, BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -> @raster.Image raise @raster.Refused
 pub fn CodecRegistry::decode_animation(Self, BytesView, format? : @raster.PixelFormat, limits? : @raster.Limits) -> @raster.Animation raise @raster.Refused
 pub fn CodecRegistry::detect(Self, BytesView) -> &Codec?

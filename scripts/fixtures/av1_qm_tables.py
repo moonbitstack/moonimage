@@ -116,7 +116,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--cc", default=os.environ.get("CC", "cc"))
-    parser.add_argument("--out", type=Path, default=ROOT / "src/avif/qm_tables.mbt")
+    parser.add_argument("--out", type=Path, default=ROOT / "src/avif/qmtab.mbt")
     arguments = parser.parse_args()
 
     data = {}

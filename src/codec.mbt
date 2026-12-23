@@ -193,8 +193,8 @@ pub impl Codec for BuiltinCodec with fn encode_animation(self, animation) {
 ///|
 /// Mutable registry of image codecs supporting detection, lookup by name or
 /// extension, and priority registration of custom third-party `&Codec` impls.
-pub struct CodecRegistry {
-  priv entries : Array[&Codec]
+struct CodecRegistry {
+  entries : Array[&Codec]
 }
 
 ///|

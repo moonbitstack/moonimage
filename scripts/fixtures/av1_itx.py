@@ -787,13 +787,13 @@ def main() -> None:
     parser.add_argument("--cache", type=Path, help="where to download it")
     parser.add_argument("--cc", default=os.environ.get("CC", "cc"))
     parser.add_argument(
-        "--tables", type=Path, default=ROOT / "src/avif/itx_tables.mbt"
+        "--tables", type=Path, default=ROOT / "src/avif/itxtab.mbt"
     )
     parser.add_argument(
         "--vectors", type=Path, default=ROOT / "src/avif/itx_vectors_wbtest.mbt"
     )
     parser.add_argument(
-        "--code", type=Path, default=ROOT / "src/avif/itx_1d.mbt"
+        "--code", type=Path, default=ROOT / "src/avif/itx1d.mbt"
     )
     args = parser.parse_args()
 

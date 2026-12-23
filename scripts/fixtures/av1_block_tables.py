@@ -371,7 +371,7 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=ROOT / "src/avif/block_tables.mbt",
+        default=ROOT / "src/avif/btab.mbt",
     )
     arguments = parser.parse_args()
     tables = compile_and_run(arguments.source, arguments.cc)

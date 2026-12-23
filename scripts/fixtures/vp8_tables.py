@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache" / "rfc6386.txt"
-TARGET = ROOT / "src" / "webp" / "vp8_tables.mbt"
+TARGET = ROOT / "src" / "webp" / "vp8tab.mbt"
 
 RFC = "https://www.rfc-editor.org/rfc/rfc6386.txt"
 
