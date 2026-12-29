@@ -1,0 +1,71 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonimage/ktx2"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonimage/raster",
+}
+
+// Values
+pub fn build_dfd(color_model? : Int32, color_primaries? : Int32, transfer_function? : Int32, premultiplied? : Bool) -> Bytes
+
+pub fn decode(BytesView, limits? : @raster.Limits) -> Ktx2 raise @raster.Refused
+
+pub fn decode_eac_r11_block(BytesView) -> FixedArray[Int32]
+
+pub fn decode_etc2_block(BytesView) -> FixedArray[Byte]
+
+pub fn encode(Ktx2) -> Bytes raise @raster.Refused
+
+pub fn encode_etc2_block(BytesView) -> Bytes
+
+pub fn is_ktx2(BytesView) -> Bool
+
+pub fn parse_dfd(BytesView) -> DfdInfo?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DfdInfo {
+  color_model : Int32
+  color_primaries : Int32
+  transfer_function : Int32
+  premultiplied : Bool
+}
+pub fn DfdInfo::equal(Self, Self) -> Bool
+pub fn DfdInfo::not_equal(Self, Self) -> Bool
+pub fn DfdInfo::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Ktx2 {
+  vk_format : Int32
+  type_size : Int32
+  width : Int32
+  height : Int32
+  depth : Int32
+  layer_count : Int32
+  face_count : Int32
+  supercompression : Supercompression
+  dfd : Bytes
+  levels : Array[MipLevel]
+}
+
+pub(all) struct MipLevel {
+  bytes : Bytes
+  uncompressed_length : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Supercompression {
+  None
+  BasisLz
+  Zstd
+  Zlib
+}
+pub fn Supercompression::equal(Self, Self) -> Bool
+pub fn Supercompression::not_equal(Self, Self) -> Bool
+pub fn Supercompression::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

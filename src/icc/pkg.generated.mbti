@@ -1,0 +1,66 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonimage/icc"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn extract_xmp(BytesView) -> String?
+
+pub fn orientation(BytesView) -> Int32
+
+pub fn parse_exif(BytesView) -> Array[ExifEntry] raise @raster.Refused
+
+pub fn parse_profile(BytesView) -> Profile raise @raster.Refused
+
+pub fn xmp_attr(StringView, StringView) -> String?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ExifEntry {
+  tag : Int32
+  kind : Int32
+  count : Int32
+  raw : Bytes
+}
+pub fn ExifEntry::equal(Self, Self) -> Bool
+pub fn ExifEntry::not_equal(Self, Self) -> Bool
+pub fn ExifEntry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Profile {
+  version_major : Int32
+  version_minor : Int32
+  color_space : String
+  pcs : String
+  r_xyz : (Double, Double, Double)
+  g_xyz : (Double, Double, Double)
+  b_xyz : (Double, Double, Double)
+  r_trc : Trc
+  g_trc : Trc
+  b_trc : Trc
+}
+pub fn Profile::equal(Self, Self) -> Bool
+pub fn Profile::not_equal(Self, Self) -> Bool
+pub fn Profile::to_repr(Self) -> @debug.Repr
+pub fn Profile::to_rgba(Self, Double, Double, Double, a? : Double) -> @moonrgba.Color
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Trc {
+  Gamma(Double)
+  Table(Array[Double])
+  Parametric(Array[Double])
+}
+pub fn Trc::equal(Self, Self) -> Bool
+pub fn Trc::eval(Self, Double) -> Double
+pub fn Trc::not_equal(Self, Self) -> Bool
+pub fn Trc::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

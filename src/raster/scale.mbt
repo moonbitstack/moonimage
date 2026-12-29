@@ -3,26 +3,8 @@
 
 // Making an image a different size.
 //
-// Five filters, because five different questions get asked. Nearest is what a
-// pixel artist wants: a pixel becomes a square, and no colour that was not in
-// the original appears. Bilinear is what a photograph wants when it is being
-// scaled a little: two taps, cheap, and smooth enough that the result does not
-// crawl. Catmull-Rom is what it wants when it is being scaled up a lot and the
-// edge matters more than the ringing; Lanczos is what it wants for a still
-// picture, where six taps of a windowed sinc keep the edge and pay for it with a
-// little ringing; and the Gaussian is the one to reach for when the ringing
-// itself is the problem, because its kernel has none.
-//
-// Every filter widens its footprint when the image is being made smaller. A
-// filter sampled at the output rate sees one input pixel in eight and throws the
-// other seven away, which is what aliasing is: widening the footprint so that it
-// covers everything the output pixel stands for is the whole of antialiasing.
-// Bilinear is the cheapest of them at two taps when scaling up, and at any
-// downscale it covers what it stands for like the rest.
-//
-// Alpha is resampled premultiplied even when the image is not stored that way.
-// A transparent pixel usually has an arbitrary colour behind its alpha, and
-// averaging that colour into its neighbours is how a sprite gets a dark fringe.
+// Alpha is resampled premultiplied even when the image is not stored that way,
+// avoiding dark fringes around transparent sprites.
 
 ///|
 /// How a scaler decides what an unknown pixel is worth.
@@ -32,16 +14,15 @@ pub(all) enum Sampling {
   Nearest
   /// A weighted average of the two nearest, weights linear in distance.
   Bilinear
-  /// A weighted average of the four nearest per axis, weights from the cubic
-  /// with a = −0.5, which is the one that interpolates and does not overshoot
-  /// much.
+  /// Area-integral box filter suited for high-ratio antialiasing downscales.
+  AreaBox
+  /// A weighted average of the four nearest per axis, cubic `a = −0.5`.
   CatmullRom
-  /// A weighted average around the point, weights from a Gaussian with
-  /// σ = 0.5 truncated at three sigma. No ringing at all, at the cost of a
-  /// softer edge than the cubic or the windowed sinc.
+  /// Balanced Mitchell-Netravali bicubic filter (`B = 1/3, C = 1/3`).
+  Mitchell
+  /// Gaussian with σ = 0.5 truncated at three sigma.
   Gaussian
-  /// A weighted average of the six nearest per axis, weights from the Lanczos
-  /// window with a = 3.
+  /// Six-tap Lanczos windowed sinc with `a = 3`.
   Lanczos
 }
 
@@ -53,10 +34,6 @@ pub extend Sampling with Debug::{to_repr}
 
 ///|
 /// The image at a new size.
-///
-/// Raises when either dimension is not positive, and when the result would be
-/// larger than `Limits::default()` — a scaler is easy to point at a huge size by
-/// accident.
 pub fn Image::scale(
   self : Image,
   width : Int32,
@@ -83,12 +60,6 @@ pub fn Image::scale(
 }
 
 ///|
-/// Nearest neighbour, copied byte by byte: no arithmetic, so a palette stays a
-/// palette.
-///
-/// The source pixel is the one whose centre the output pixel's centre falls in,
-/// which is the same rule every other filter uses and therefore the one that
-/// makes nearest the limit of the others as their footprints shrink.
 fn Image::scale_nearest(self : Image, width : Int32, height : Int32) -> Image {
   let pixel = self.format.bytes()
   let stride = width * pixel
@@ -117,7 +88,6 @@ fn Image::scale_nearest(self : Image, width : Int32, height : Int32) -> Image {
 }
 
 ///|
-/// Which source index an output index reads under the nearest rule.
 fn pick(index : Int32, source : Int32, target : Int32) -> Int32 {
   let chosen = ((index.to_double() + 0.5) *
   source.to_double() /
@@ -132,8 +102,6 @@ fn pick(index : Int32, source : Int32, target : Int32) -> Int32 {
 }
 
 ///|
-/// Bilinear: the two samples the output position lands between, weighted by how
-/// far it has gone past the first.
 fn Image::scale_bilinear(self : Image, width : Int32, height : Int32) -> Image {
   let source = self.working_copy()
   let across = resample(source, self.width, self.height, width, true, Bilinear)
@@ -142,16 +110,6 @@ fn Image::scale_bilinear(self : Image, width : Int32, height : Int32) -> Image {
 }
 
 ///|
-/// Catmull-Rom, Gaussian or Lanczos, one axis at a time.
-///
-/// Two passes, because all three filters are separable: a two-dimensional
-/// Lanczos over six taps is thirty-six samples per pixel, and two one-dimensional
-/// ones are twelve.
-///
-/// The working copy is `Double`, not `Float` and not an eight-bit image. A
-/// filter that averages 200 and 255 lands on 227.5, and 227.5 is exactly the
-/// value that a narrower working type rounds down: one step of brightness lost
-/// on every boundary, which is visible as banding in a gradient.
 fn Image::scale_weighted(
   self : Image,
   width : Int32,
@@ -165,7 +123,6 @@ fn Image::scale_weighted(
 }
 
 ///|
-/// Four samples per pixel of the result, written back in the image's own format.
 fn Image::collect(
   self : Image,
   down : FixedArray[Double],
@@ -203,7 +160,6 @@ fn Image::collect(
 }
 
 ///|
-/// Four numbers per pixel, premultiplied, which is what a filter may average.
 fn Image::working_copy(self : Image) -> FixedArray[Double] {
   let pixels : FixedArray[Double] = FixedArray::make(
     self.width * self.height * 4,
@@ -231,8 +187,6 @@ fn Image::working_copy(self : Image) -> FixedArray[Double] {
 }
 
 ///|
-/// One axis of a separable filter: the image becomes `length` wide, or `length`
-/// tall, and the other dimension is untouched.
 fn resample(
   source : FixedArray[Double],
   width : Int32,
@@ -286,26 +240,6 @@ fn resample(
 }
 
 ///|
-/// A sample held to 0–1: a filter with negative lobes can overshoot, and a
-/// channel outside the range is not a colour.
-fn clamp_unit(value : Double) -> Double {
-  if value < 0.0 {
-    0.0
-  } else if value > 1.0 {
-    1.0
-  } else {
-    value
-  }
-}
-
-///|
-/// The taps each output position reads, and how much of each.
-///
-/// The footprint is the filter's own support, widened by the ratio when the
-/// image is being made smaller. Positions that fall outside the image are
-/// clamped to its edge, and the weights are renormalised afterwards: a filter
-/// that sums to less than one at the border darkens it, which is the visible
-/// edge artefact of a naive scaler.
 fn axis_weights(
   source : Int32,
   target : Int32,
@@ -315,20 +249,18 @@ fn axis_weights(
   let filterscale = if ratio > 1.0 { ratio } else { 1.0 }
   let support = (match sampling {
       Nearest => 0.5
+      AreaBox => 0.5
       Bilinear => 1.0
       CatmullRom => 2.0
+      Mitchell => 2.0
       Gaussian => 1.5
       Lanczos => 3.0
     }) *
     filterscale
   let taps : Array[Array[(Int32, Double)]] = []
   for i in 0..<target {
-    // Where the centre of the output pixel falls in the input, in samples.
     let center = (i.to_double() + 0.5) * ratio
     let weights : Array[(Int32, Double)] = []
-    // The samples whose centres the footprint reaches, rounded outwards the way
-    // every implementation of this indirection rounds: the first sample is
-    // floor(from + half), and the last is one before floor(to + half).
     let first = (center - support + 0.5).floor().to_int()
     let last = (center + support + 0.5).floor().to_int() - 1
     for index in first..<=last {
@@ -347,87 +279,4 @@ fn axis_weights(
     taps.push(normalised)
   }
   taps
-}
-
-///|
-/// The filter itself, in one dimension, centred on zero.
-fn kernel(sampling : Sampling, x : Double) -> Double {
-  match sampling {
-    Bilinear => {
-      let distance = if x < 0.0 { -x } else { x }
-      if distance < 1.0 {
-        1.0 - distance
-      } else {
-        0.0
-      }
-    }
-    CatmullRom => catmull_rom(x)
-    Gaussian =>
-      // Three sigma of a kernel whose standard deviation is half a pixel: the
-      // narrowest Gaussian that still covers the pixel it is centred on.
-      if x <= -1.5 || x >= 1.5 {
-        0.0
-      } else {
-        @math.exp(-2.0 * x * x)
-      }
-    _ => lanczos(x)
-  }
-}
-
-///|
-/// The cubic with a = −0.5, in one dimension.
-fn catmull_rom(x : Double) -> Double {
-  let distance = if x < 0.0 { -x } else { x }
-  if distance < 1.0 {
-    1.5 * distance * distance * distance - 2.5 * distance * distance + 1.0
-  } else if distance < 2.0 {
-    -0.5 * distance * distance * distance +
-    2.5 * distance * distance -
-    4.0 * distance +
-    2.0
-  } else {
-    0.0
-  }
-}
-
-///|
-/// One tap, kept only if it falls on a sample.
-///
-/// A tap outside the image is dropped rather than folded onto the edge. Folding
-/// is the cheaper mistake and the more visible one: at a strong downscale the
-/// footprint is wider than the picture, and every tap outside it would pile onto
-/// the first column, darkening or brightening the whole border.
-fn push_weight(
-  taps : Array[(Int32, Double)],
-  index : Int32,
-  weight : Double,
-  source : Int32,
-) -> Unit {
-  if index >= 0 && index < source {
-    taps.push((index, weight))
-  }
-}
-
-///|
-fn sum_weights(taps : Array[(Int32, Double)]) -> Double {
-  let mut total = 0.0
-  for tap in taps {
-    total = total + tap.1
-  }
-  total
-}
-
-///|
-/// The Lanczos window with a = 3, in one dimension.
-fn lanczos(x : Double) -> Double {
-  let distance = if x < 0.0 { -x } else { x }
-  if distance < 1.0e-9 {
-    1.0
-  } else if distance >= 3.0 {
-    0.0
-  } else {
-    let pi = 3.141592653589793
-    let px = pi * distance
-    3.0 * @math.sin(px) * @math.sin(px / 3.0) / (px * px)
-  }
 }

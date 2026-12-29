@@ -151,10 +151,12 @@ pub fn Image::flip_horizontal(Self) -> Self
 pub fn Image::flip_vertical(Self) -> Self
 pub fn Image::hue_rotate(Self, Double) -> Self
 pub fn Image::invert(Self) -> Self
+pub fn Image::mipmaps(Self, config? : MipConfig) -> Array[Self] raise Refused
 pub fn Image::new(Int32, Int32, PixelFormat, stride? : Int32, premultiplied? : Bool, metadata? : Metadata) -> Self
 pub fn Image::of(Int32, Int32, PixelFormat, Bytes, stride? : Int32, premultiplied? : Bool, metadata? : Metadata) -> Self raise Refused
 pub fn Image::orient(Self, Int32) -> Self raise Refused
 pub fn Image::pixel(Self, Int32, Int32) -> Pixel raise Refused
+pub fn Image::quantize(Self, max_colors? : Int32, dither? : Bool) -> (Self, Palette)
 pub fn Image::rotate(Self, quarters? : Int32) -> Self
 pub fn Image::rotate_by(Self, Double, expand? : Bool) -> Self raise Refused
 pub fn Image::row(Self, Int32) -> BytesView raise Refused
@@ -163,6 +165,19 @@ pub fn Image::to_premultiplied(Self) -> Self
 pub fn Image::to_straight(Self) -> Self
 pub fn Image::unsharp_mask(Self, radius? : Double, amount? : Double, threshold? : Int32) -> Self
 pub fn Image::upright(Self, Int32?) -> Self raise Refused
+pub fn Image::view(Self) -> ImageView
+
+pub(all) struct ImageView {
+  image : Image
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+pub fn ImageView::crop(Self, Int32, Int32, Int32, Int32) -> Self raise Refused
+pub fn ImageView::materialize(Self) -> Image
+pub fn ImageView::pixel(Self, Int32, Int32) -> Pixel raise Refused
+pub fn ImageView::row(Self, Int32) -> BytesView
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Intent {
@@ -194,7 +209,11 @@ pub(all) struct Limits {
 }
 pub fn Limits::allows(Self, Int32, Int32) -> Bool
 pub fn Limits::check(Self, Int32, Int32) -> Unit raise Refused
+pub fn Limits::check_allocation(Self, Int32, Int32, Int32) -> Unit raise Refused
 pub fn Limits::check_bytes(Self, Int32) -> Unit raise Refused
+pub fn Limits::check_bytes64(Self, Int64) -> Unit raise Refused
+pub fn Limits::check_frames(Self, Int32, max_frames? : Int32) -> Unit raise Refused
+pub fn Limits::check_metadata(Self, Int32, max_bytes? : Int32) -> Unit raise Refused
 pub fn Limits::default() -> Self
 pub fn Limits::strict() -> Self
 
@@ -211,6 +230,24 @@ pub fn Metadata::equal(Self, Self) -> Bool
 pub fn Metadata::is_empty(Self) -> Bool
 pub fn Metadata::not_equal(Self, Self) -> Bool
 pub fn Metadata::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MipConfig {
+  sampling : Sampling
+  max_levels : Int32
+  normal_map : Bool
+  alpha_cutoff : Double?
+}
+pub fn MipConfig::default() -> Self
+pub fn MipConfig::equal(Self, Self) -> Bool
+pub fn MipConfig::not_equal(Self, Self) -> Bool
+pub fn MipConfig::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Palette {
+  colors : Array[(Int32, Int32, Int32, Int32)]
+}
+pub fn Palette::from_image(Image, max_colors? : Int32) -> Self
+pub fn Palette::nearest(Self, Int32, Int32, Int32, Int32) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Pixel {
@@ -258,7 +295,9 @@ pub impl Show for PixelFormat
 pub(all) enum Sampling {
   Nearest
   Bilinear
+  AreaBox
   CatmullRom
+  Mitchell
   Gaussian
   Lanczos
 }

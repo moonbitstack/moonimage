@@ -13,6 +13,14 @@ pub fn encode(@raster.Image, options? : EncodeOptions) -> Bytes
 
 pub fn exif_orientation(BytesView) -> Orientation?
 
+pub fn extract_exif(BytesView) -> Bytes?
+
+pub fn extract_icc(BytesView) -> Bytes?
+
+pub fn inject_icc(BytesView, BytesView) -> Bytes raise @raster.Refused
+
+pub fn strip_metadata(BytesView) -> Bytes raise @raster.Refused
+
 // Errors
 
 // Types and methods

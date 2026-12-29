@@ -92,3 +92,73 @@ pub fn Limits::check_bytes(self : Limits, bytes : Int32) -> Unit raise Refused {
     raise OverLimit(limit=self.bytes, got=bytes)
   }
 }
+
+///|
+/// Refuse a 64-bit byte count unless the limits allow it (prevents 32-bit wrap).
+pub fn Limits::check_bytes64(
+  self : Limits,
+  bytes : Int64,
+) -> Unit raise Refused {
+  if bytes < 0L {
+    raise Unexpected(at=0, got="negative byte count", want="non-negative size")
+  }
+  if bytes > self.bytes.to_int64() {
+    let got = if bytes > 2_147_483_647L {
+      2_147_483_647
+    } else {
+      bytes.to_int()
+    }
+    raise OverLimit(limit=self.bytes, got~)
+  }
+}
+
+///|
+/// Refuse an allocation of `width * height * bpp` bytes in 64-bit arithmetic
+/// before allocating any frame buffer.
+pub fn Limits::check_allocation(
+  self : Limits,
+  width : Int32,
+  height : Int32,
+  bpp : Int32,
+) -> Unit raise Refused {
+  self.check(width, height)
+  if bpp <= 0 {
+    raise Unexpected(at=0, got="non-positive bpp", want="bytes per pixel >= 1")
+  }
+  let total = width.to_int64() * height.to_int64() * bpp.to_int64()
+  self.check_bytes64(total)
+}
+
+///|
+/// Refuse a frame count exceeding `max_frames` (default 10_000).
+pub fn Limits::check_frames(
+  self : Limits,
+  frames : Int32,
+  max_frames? : Int32,
+) -> Unit raise Refused {
+  let _ = self
+  let cap = max_frames.unwrap_or(10_000)
+  if frames < 0 {
+    raise Unexpected(at=0, got="negative frame count", want="frames >= 0")
+  }
+  if frames > cap {
+    raise OverLimit(limit=cap, got=frames)
+  }
+}
+
+///|
+/// Refuse an ICC profile or metadata payload exceeding `max_bytes` (default 16 MiB).
+pub fn Limits::check_metadata(
+  self : Limits,
+  bytes : Int32,
+  max_bytes? : Int32,
+) -> Unit raise Refused {
+  let _ = self
+  let cap = max_bytes.unwrap_or(16_777_216)
+  if bytes < 0 {
+    raise Unexpected(at=0, got="negative metadata size", want="bytes >= 0")
+  }
+  if bytes > cap {
+    raise OverLimit(limit=cap, got=bytes)
+  }
+}

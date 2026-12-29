@@ -2,11 +2,27 @@
 package "moonbitstack/moonimage/laws"
 
 // Values
+pub fn blocks_12x12(Int32) -> Int32
+
+pub fn blocks_4x4(Int32) -> Int32
+
+pub fn checked_bytes_fit(Int64, Int64, Int64) -> Bool
+
+pub fn checked_pixels_fit(Int64, Int64, Int64) -> Bool
+
 pub fn clamp_u8(Int32) -> Int32
+
+pub fn crop_in_bounds(Int64, Int64, Int64, Int64, Int64, Int64) -> Bool
+
+pub fn next_mip_dim(Int32) -> Int32
 
 pub fn pixel_in_bounds(Int32, Int32, Int32, Int32) -> Bool
 
+pub fn premul_u8(Int32, Int32) -> Int32
+
 pub fn rgba8_stride(Int32) -> Int32
+
+pub fn row_offset(Int64, Int64) -> Int64
 
 pub fn within_limit(Int32, Int32) -> Bool
 

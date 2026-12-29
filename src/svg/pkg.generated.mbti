@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonimage/svg"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonimage/raster",
+}
+
+// Values
+pub fn decode(BytesView, limits? : @raster.Limits) -> @raster.Image raise @raster.Refused
+
+pub fn encode_doc(SvgDoc) -> Bytes
+
+pub fn is_svg(BytesView) -> Bool
+
+pub fn parse(BytesView) -> SvgDoc raise @raster.Refused
+
+pub fn render(SvgDoc) -> @raster.Image raise @raster.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Shape {
+  Rect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, fill~ : SvgColor)
+  Circle(cx~ : Double, cy~ : Double, r~ : Double, fill~ : SvgColor)
+  Ellipse(cx~ : Double, cy~ : Double, rx~ : Double, ry~ : Double, fill~ : SvgColor)
+  Line(x1~ : Double, y1~ : Double, x2~ : Double, y2~ : Double, stroke~ : SvgColor, width~ : Double)
+}
+pub fn Shape::equal(Self, Self) -> Bool
+pub fn Shape::not_equal(Self, Self) -> Bool
+pub fn Shape::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvgColor {
+  r : Int32
+  g : Int32
+  b : Int32
+  a : Int32
+}
+pub fn SvgColor::equal(Self, Self) -> Bool
+pub fn SvgColor::not_equal(Self, Self) -> Bool
+pub fn SvgColor::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvgDoc {
+  width : Int32
+  height : Int32
+  shapes : Array[Shape]
+}
+pub fn SvgDoc::equal(Self, Self) -> Bool
+pub fn SvgDoc::not_equal(Self, Self) -> Bool
+pub fn SvgDoc::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

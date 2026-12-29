@@ -34,7 +34,7 @@ MUTATIONS = [
     {
         "id": "png-paeth-tie",
         "package": "src/png",
-        "file": "src/png/decode.mbt",
+        "file": "src/png/filter.mbt",
         "find": "  if to_left <= to_up && to_left <= to_corner {",
         "replace": "  if to_up <= to_left && to_up <= to_corner {",
         "what": "the Paeth predictor takes the neighbour above when the gradient is equidistant",
@@ -58,7 +58,7 @@ MUTATIONS = [
     {
         "id": "dds-bc1-lerp",
         "package": "src/dds",
-        "file": "src/dds/dds.mbt",
+        "file": "src/dds/dheader.mbt",
         "find": "      ((c0.0.to_int() * 2 + c1.0.to_int()) / 3).to_byte(),",
         "replace": "      ((c0.0.to_int() * 2 + c1.0.to_int()) / 4).to_byte(),",
         "what": "the two-thirds weight of a BC1 line is divided by four",

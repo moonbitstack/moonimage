@@ -53,8 +53,8 @@
 
   <div class="api">
     <nav aria-label="Packages">
-        <a href="#moonimage" title="Every format, one door">moonimage<span>17</span></a>
-        <a href="#raster" title="Pictures and pixels">raster<span>78</span></a>
+        <a href="#moonimage" title="Every format, one door">moonimage<span>19</span></a>
+        <a href="#raster" title="Pictures and pixels">raster<span>95</span></a>
         <a href="#avif" title="AVIF">avif<span>49</span></a>
         <a href="#bmp" title="Windows bitmap">bmp<span>5</span></a>
         <a href="#dds" title="DirectDraw surface">dds<span>3</span></a>
@@ -63,7 +63,7 @@
         <a href="#hdr" title="Radiance HDR">hdr<span>2</span></a>
         <a href="#ico" title="Windows icons and cursors">ico<span>9</span></a>
         <a href="#gif" title="GIF">gif<span>6</span></a>
-        <a href="#jpeg" title="JPEG">jpeg<span>10</span></a>
+        <a href="#jpeg" title="JPEG">jpeg<span>14</span></a>
         <a href="#png" title="PNG">png<span>9</span></a>
         <a href="#pnm" title="The portable anymap">pnm<span>6</span></a>
         <a href="#qoi" title="Quite OK Image">qoi<span>2</span></a>
@@ -133,6 +133,18 @@
           <div class="doc"><p>Create a registry pre-populated with all 19 built-in <code>moonimage</code> formats.</p></div>
         </div>
       </div>
+      <div class="entry">
+        <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> ImageHeader</code>
+        <div class="doc"><p>Metadata read from an image header before decoding any pixel payload.</p></div>
+        <ul class="fields">
+          <li><b>format</b><span>@raster.Format</span></li>
+          <li><b>width</b><span>Int32</span></li>
+          <li><b>height</b><span>Int32</span></li>
+          <li><b>pixel_format</b><span>@raster.PixelFormat</span></li>
+          <li><b>frames</b><span>Int32</span></li>
+        </ul>
+      </div>
       <div class="group"><span class="kind">functions</span></div>
       <div class="entry">
         <span class="kind">function</span>
@@ -159,6 +171,11 @@
         <code class="sig"><span class="kw">pub fn</span> encode_animation(animation : @raster.Animation, format : @raster.Format) -&gt; Bytes raise @raster.Refused</code>
         <div class="doc"><p>The animation as bytes of the named format, with that format's defaults.</p>
 <p>The formats that animate keep every frame; the ones that do not write the first, which is what a viewer of a still image shows.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> sniff_header(bytes : BytesView, limits? : @raster.Limits) -&gt; ImageHeader raise @raster.Refused</code>
+        <div class="doc"><p>Read width, height, and pixel layout from leading header bytes without decompressing pixel data.</p></div>
       </div>
     </section>
     <section class="pkg" id="raster">
@@ -364,6 +381,10 @@ the last row is tight.</em></li>
 <p>Alpha is left alone, so inverting a transparent picture keeps it transparent.</p></div>
         </div>
         <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Image::mipmaps(self : Image, config? : MipConfig) -&gt; Array[Image] raise Refused</code>
+          <div class="doc"><p>Generate a mipmap chain starting with <code>self</code> as level 0.</p></div>
+        </div>
+        <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Image::new(width : Int32, height : Int32, format : PixelFormat, stride? : Int32, premultiplied? : Bool, metadata? : Metadata) -&gt; Image</code>
           <div class="doc"><p>A black image of this shape, with tight rows.</p>
 <p><code>stride</code> is only needed when the rows must be padded; leave it out and the rows are as wide as the pixels.</p></div>
@@ -384,6 +405,10 @@ the last row is tight.</em></li>
 <p>Straight alpha, as stored: an image that says it is premultiplied returns premultiplied samples, because pretending otherwise would be a conversion the caller did not ask for.</p></div>
         </div>
         <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Image::quantize(self : Image, max_colors? : Int32, dither? : Bool) -&gt; (Image, Palette)</code>
+          <div class="doc"><p>Quantize <code>image</code> to <code>max_colors</code> with optional Floyd-Steinberg dithering. Returns the quantized <code>Rgba8</code> image and its <code>Palette</code>.</p></div>
+        </div>
+        <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Image::rotate(self : Image, quarters? : Int32) -&gt; Image</code>
           <div class="doc"><p>The image turned a quarter turn clockwise, <code>quarters</code> times.</p>
 <p>Negative counts turn anticlockwise, and anything beyond four wraps: this is a total function because a rotation is.</p></div>
@@ -400,8 +425,7 @@ the last row is tight.</em></li>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Image::scale(self : Image, width : Int32, height : Int32, sampling? : Sampling) -&gt; Image raise Refused</code>
-          <div class="doc"><p>The image at a new size.</p>
-<p>Raises when either dimension is not positive, and when the result would be larger than <code>Limits::default()</code> — a scaler is easy to point at a huge size by accident.</p></div>
+          <div class="doc"><p>The image at a new size.</p></div>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Image::to_premultiplied(self : Image) -&gt; Image</code>
@@ -422,6 +446,38 @@ the last row is tight.</em></li>
           <code class="sig"><span class="kw">pub fn</span> Image::upright(self : Image, code : Int32?) -&gt; Image raise Refused</code>
           <div class="doc"><p>The image the right way up, given the orientation tag a file carried.</p>
 <p><code>None</code> is a file that said nothing, which is the same as saying one: a picture without a tag is a picture as stored.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Image::view(self : Image) -&gt; ImageView</code>
+          <div class="doc"><p>Create a zero-copy view spanning the entire <code>image</code>.</p></div>
+        </div>
+      </div>
+      <div class="entry">
+        <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> ImageView</code>
+        <div class="doc"><p>Borrowed rectangular window into an <code>Image</code> without copying pixel bytes.</p></div>
+        <ul class="fields">
+          <li><b>image</b><span>Image</span></li>
+          <li><b>x</b><span>Int32</span></li>
+          <li><b>y</b><span>Int32</span></li>
+          <li><b>width</b><span>Int32</span></li>
+          <li><b>height</b><span>Int32</span></li>
+        </ul>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> ImageView::crop(self : ImageView, x : Int32, y : Int32, width : Int32, height : Int32) -&gt; ImageView raise Refused</code>
+          <div class="doc"><p>Create a clamped zero-copy sub-rectangle view relative to this view.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> ImageView::materialize(self : ImageView) -&gt; Image</code>
+          <div class="doc"><p>Materialize this view into a tightly-packed standalone <code>Image</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> ImageView::pixel(self : ImageView, x : Int32, y : Int32) -&gt; Pixel raise Refused</code>
+          <div class="doc"><p>Read a pixel at <code>(x, y)</code> relative to the view origin.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> ImageView::row(self : ImageView, y : Int32) -&gt; BytesView</code>
+          <div class="doc"><p>Zero-copy slice of row <code>y</code> within this view.</p></div>
         </div>
       </div>
       <div class="entry">
@@ -480,8 +536,24 @@ can expand without limit, so the expansion is capped separately.</em></li>
 <p>The pixel count is multiplied in 64 bits so that a declaration of 65535 × 65535 cannot wrap into a small number and pass.</p></div>
         </div>
         <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Limits::check_allocation(self : Limits, width : Int32, height : Int32, bpp : Int32) -&gt; Unit raise Refused</code>
+          <div class="doc"><p>Refuse an allocation of <code>width * height * bpp</code> bytes in 64-bit arithmetic before allocating any frame buffer.</p></div>
+        </div>
+        <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Limits::check_bytes(self : Limits, bytes : Int32) -&gt; Unit raise Refused</code>
           <div class="doc"><p>Refuse a buffer of this many bytes unless the limits allow it.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Limits::check_bytes64(self : Limits, bytes : Int64) -&gt; Unit raise Refused</code>
+          <div class="doc"><p>Refuse a 64-bit byte count unless the limits allow it (prevents 32-bit wrap).</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Limits::check_frames(self : Limits, frames : Int32, max_frames? : Int32) -&gt; Unit raise Refused</code>
+          <div class="doc"><p>Refuse a frame count exceeding <code>max_frames</code> (default 10_000).</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Limits::check_metadata(self : Limits, bytes : Int32, max_bytes? : Int32) -&gt; Unit raise Refused</code>
+          <div class="doc"><p>Refuse an ICC profile or metadata payload exceeding <code>max_bytes</code> (default 16 MiB).</p></div>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Limits::default() -&gt; Limits</code>
@@ -515,9 +587,40 @@ means what sRGB means.</em></li>
       </div>
       <div class="entry">
         <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> MipConfig</code>
+        <div class="doc"><p>Options controlling mipmap chain generation.</p></div>
+        <ul class="fields">
+          <li><b>sampling</b><span>Sampling</span> <em>Resampling filter used to downsample each mip level.</em></li>
+          <li><b>max_levels</b><span>Int32</span> <em>Maximum number of levels to emit (including level 0). <code>0</code> means full chain to <code>1x1</code>.</em></li>
+          <li><b>normal_map</b><span>Bool</span> <em>Renormalize RGB vectors as tangent-space normals on every level.</em></li>
+          <li><b>alpha_cutoff</b><span>Double?</span> <em>Optional alpha-test cutoff in <code>[0, 1]</code>. When set, scales alpha per level
+to preserve the fraction of pixels passing <code>a &gt;= cutoff</code> from level 0.</em></li>
+        </ul>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> MipConfig::default() -&gt; MipConfig</code>
+          <div class="doc"><p>Default mipmap configuration using <code>AreaBox</code> downsampling to <code>1x1</code>.</p></div>
+        </div>
+      </div>
+      <div class="entry">
+        <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> Palette</code>
+        <div class="doc"><p>A quantized RGBA8 color palette with up to 256 entries.</p></div>
+        <ul class="fields">
+          <li><b>colors</b><span>Array[(Int32, Int32, Int32, Int32)]</span></li>
+        </ul>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Palette::from_image(image : Image, max_colors? : Int32) -&gt; Palette</code>
+          <div class="doc"><p>Build a palette of at most <code>max_colors</code> entries from <code>image</code>.</p></div>
+        </div>
+        <div class="entry method">
+          <code class="sig"><span class="kw">pub fn</span> Palette::nearest(self : Palette, r : Int32, g : Int32, b : Int32, a : Int32) -&gt; Int32</code>
+          <div class="doc"><p>Find the nearest palette index using weighted perceptual squared distance.</p></div>
+        </div>
+      </div>
+      <div class="entry">
+        <span class="kind">struct</span>
         <code class="sig"><span class="kw">pub(all) struct</span> Pixel</code>
-        <div class="doc"><p>One pixel, in the units every operation in the library works in: four samples from 0 to 1, alpha straight.</p>
-<p>A grey pixel has <code>r</code>, <code>g</code> and <code>b</code> equal, which is why there is no grey variant: a reader that has to branch on whether a pixel is grey is a reader that will forget to inflate one of the three channels.</p></div>
+        <div class="doc"><p>One pixel, in the units every operation in the library works in: four samples from 0 to 1, alpha straight.</p></div>
         <ul class="fields">
           <li><b>r</b><span>Double</span></li>
           <li><b>g</b><span>Double</span></li>
@@ -535,7 +638,7 @@ means what sRGB means.</em></li>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Pixel::rgba16(self : Pixel) -&gt; (Int32, Int32, Int32, Int32)</code>
-          <div class="doc"><p>The pixel as sixteen-bit samples, which is what a PNG stores when its bit depth is sixteen.</p></div>
+          <div class="doc"><p>The pixel as sixteen-bit samples.</p></div>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> Pixel::rgba8(self : Pixel) -&gt; (Int32, Int32, Int32, Int32)</code>
@@ -554,8 +657,7 @@ means what sRGB means.</em></li>
       <div class="entry">
         <span class="kind">enum</span>
         <code class="sig"><span class="kw">pub(all) enum</span> PixelFormat</code>
-        <div class="doc"><p>How the samples of an image are laid out.</p>
-<p>The names are the usual ones: <code>Gray8</code> is one byte per pixel, <code>Rgba8</code> four, <code>Rgba16</code> eight with each channel big-endian, <code>RgbaF32</code> four floats.</p></div>
+        <div class="doc"><p>How the samples of an image are laid out.</p></div>
         <ul class="variants">
           <li>Gray8 <em>One sample, 8 bits.</em></li>
           <li>GrayAlpha8 <em>Grey and alpha, 8 bits each.</em></li>
@@ -569,7 +671,7 @@ means what sRGB means.</em></li>
         </ul>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> PixelFormat::bits(self : PixelFormat) -&gt; Int32</code>
-          <div class="doc"><p>How many bits one sample takes. For <code>RgbaF32</code> this is 32, which says how wide the sample is, not that it is an integer.</p></div>
+          <div class="doc"><p>How many bits one sample takes.</p></div>
         </div>
         <div class="entry method">
           <code class="sig"><span class="kw">pub fn</span> PixelFormat::bytes(self : PixelFormat) -&gt; Int32</code>
@@ -619,14 +721,11 @@ means what sRGB means.</em></li>
         <ul class="variants">
           <li>Nearest <em>The nearest pixel, and nothing else: no new colours.</em></li>
           <li>Bilinear <em>A weighted average of the two nearest, weights linear in distance.</em></li>
-          <li>CatmullRom <em>A weighted average of the four nearest per axis, weights from the cubic
-with a = −0.5, which is the one that interpolates and does not overshoot
-much.</em></li>
-          <li>Gaussian <em>A weighted average around the point, weights from a Gaussian with
-σ = 0.5 truncated at three sigma. No ringing at all, at the cost of a
-softer edge than the cubic or the windowed sinc.</em></li>
-          <li>Lanczos <em>A weighted average of the six nearest per axis, weights from the Lanczos
-window with a = 3.</em></li>
+          <li>AreaBox <em>Area-integral box filter suited for high-ratio antialiasing downscales.</em></li>
+          <li>CatmullRom <em>A weighted average of the four nearest per axis, cubic <code>a = −0.5</code>.</em></li>
+          <li>Mitchell <em>Balanced Mitchell-Netravali bicubic filter (<code>B = 1/3, C = 1/3</code>).</em></li>
+          <li>Gaussian <em>Gaussian with σ = 0.5 truncated at three sigma.</em></li>
+          <li>Lanczos <em>Six-tap Lanczos windowed sinc with <code>a = 3</code>.</em></li>
         </ul>
       </div>
       <div class="entry">
@@ -651,8 +750,7 @@ window with a = 3.</em></li>
       <div class="entry">
         <span class="kind">function</span>
         <code class="sig"><span class="kw">pub fn</span> float_at(data : BytesView, offset : Int32) -&gt; Float</code>
-        <div class="doc"><p>A little-endian float, the layout a GPU buffer wants.</p>
-<p>Public because a format whose samples are not held to nought and one — an exposure, a depth — builds its image from these bytes directly, and the float in them is a value rather than a colour.</p></div>
+        <div class="doc"><p>A little-endian float, the layout a GPU buffer wants.</p></div>
       </div>
       <div class="entry">
         <span class="kind">function</span>
@@ -1465,6 +1563,26 @@ normal viewing distance.</em></li>
         <code class="sig"><span class="kw">pub fn</span> exif_orientation(bytes : BytesView) -&gt; Orientation?</code>
         <div class="doc"><p>The orientation in the EXIF block of a JPEG, or <code>None</code> when there is no EXIF or it says nothing this library understands.</p>
 <p>A damaged EXIF block is not a damaged image: it comes back as <code>None</code> rather than as a refusal, because a picture with a broken camera note is still a picture.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> extract_exif(jpeg : BytesView) -&gt; Bytes?</code>
+        <div class="doc"><p>Extract raw Exif TIFF bytes from the first JPEG APP1 <code>Exif\0\0</code> segment.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> extract_icc(jpeg : BytesView) -&gt; Bytes?</code>
+        <div class="doc"><p>Extract an embedded ICC profile from JPEG APP2 segments (reassembling chunks).</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> inject_icc(jpeg : BytesView, profile : BytesView) -&gt; Bytes raise @raster.Refused</code>
+        <div class="doc"><p>Inject an ICC profile as chunked APP2 segments immediately after SOI. Entropy-coded DCT blocks are copied verbatim (zero generation loss).</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> strip_metadata(jpeg : BytesView) -&gt; Bytes raise @raster.Refused</code>
+        <div class="doc"><p>Remove APP1–APP13, APP15, and COM segments without re-encoding image data.</p></div>
       </div>
     </section>
     <section class="pkg" id="png">

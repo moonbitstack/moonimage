@@ -2,6 +2,7 @@
 package "moonbitstack/moonimage"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonimage/raster",
 }
 
@@ -13,6 +14,8 @@ pub fn decode_animation(BytesView, format? : @raster.PixelFormat, limits? : @ras
 pub fn encode(@raster.Image, @raster.Format) -> Bytes raise @raster.Refused
 
 pub fn encode_animation(@raster.Animation, @raster.Format) -> Bytes raise @raster.Refused
+
+pub fn sniff_header(BytesView, limits? : @raster.Limits) -> ImageHeader raise @raster.Refused
 
 // Errors
 
@@ -34,6 +37,18 @@ pub fn CodecRegistry::find(Self, StringView) -> &Codec?
 pub fn CodecRegistry::names(Self) -> Array[String]
 pub fn CodecRegistry::register(Self, &Codec) -> Unit
 pub fn CodecRegistry::standard() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ImageHeader {
+  format : @raster.Format
+  width : Int32
+  height : Int32
+  pixel_format : @raster.PixelFormat
+  frames : Int32
+}
+pub fn ImageHeader::equal(Self, Self) -> Bool
+pub fn ImageHeader::not_equal(Self, Self) -> Bool
+pub fn ImageHeader::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 pub using @raster {type Animation}
@@ -80,4 +95,15 @@ pub(open) trait Codec {
   fn decode_animation(Self, BytesView, limits~ : @raster.Limits) -> @raster.Animation raise @raster.Refused = _
   fn encode(Self, @raster.Image) -> Bytes raise @raster.Refused = _
   fn encode_animation(Self, @raster.Animation) -> Bytes raise @raster.Refused = _
+}
+
+pub(open) trait ImageDecoder {
+  fn header(Self) -> ImageHeader
+  fn next_scanline(Self, FixedArray[Byte]) -> Bool raise @raster.Refused
+  fn read_rect(Self, Int32, Int32, Int32, Int32) -> @raster.Image raise @raster.Refused = _
+}
+
+pub(open) trait ImageEncoder {
+  fn write_scanline(Self, BytesView) -> Unit raise @raster.Refused
+  fn finish(Self) -> Bytes raise @raster.Refused
 }
