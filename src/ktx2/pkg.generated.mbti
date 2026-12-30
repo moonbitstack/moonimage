@@ -11,17 +11,39 @@ pub fn build_dfd(color_model? : Int32, color_primaries? : Int32, transfer_functi
 
 pub fn decode(BytesView, limits? : @raster.Limits) -> Ktx2 raise @raster.Refused
 
+pub fn decode_astc_block(BytesView, Int32, Int32) -> FixedArray[Byte]
+
+pub fn decode_astc_image(BytesView, Int32, Int32, Int32, Int32) -> FixedArray[Byte]
+
 pub fn decode_eac_r11_block(BytesView) -> FixedArray[Int32]
 
 pub fn decode_etc2_block(BytesView) -> FixedArray[Byte]
 
 pub fn encode(Ktx2) -> Bytes raise @raster.Refused
 
+pub fn encode_astc_block(BytesView, Int32, Int32) -> Bytes
+
+pub fn encode_astc_image(BytesView, Int32, Int32, Int32, Int32) -> Bytes
+
 pub fn encode_etc2_block(BytesView) -> Bytes
 
 pub fn is_ktx2(BytesView) -> Bool
 
+pub fn ise_bit_count(Int32, Int32) -> Int32
+
+pub fn ise_max(Int32) -> Int32
+
+pub fn pack_ise(FixedArray[Byte], Int32, FixedArray[Int32], Int32) -> Unit
+
 pub fn parse_dfd(BytesView) -> DfdInfo?
+
+pub fn select_partition(Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn unpack_ise(FixedArray[Byte], Int32, Int32, Int32) -> FixedArray[Int32]
+
+pub fn unquant_color(Int32, Int32) -> Int32
+
+pub fn unquant_weight(Int32, Int32) -> Int32
 
 // Errors
 

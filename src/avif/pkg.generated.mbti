@@ -248,6 +248,8 @@ pub let cdf_widths : FixedArray[Int32]
 
 pub fn decode(BytesView, limits? : @raster.Limits) -> @raster.Image raise @raster.Refused
 
+pub fn decode_animation(BytesView, limits? : @raster.Limits) -> @raster.Animation raise @raster.Refused
+
 pub fn decode_coefs(Msac, FixedArray[Int32], FixedArray[Int32], Int32, FixedArray[Int32], Int32, Int32, Int32, Int32, Bool, Int32, Int32, Int32, Bool, Bool, Int32, Int32, Int32, FixedArray[Int32], FixedArray[Int32], Int32, Int32, Int32) -> CoefResult
 
 pub fn decode_frame(Headers, limits? : @raster.Limits) -> FrameBuffer raise @raster.Refused
@@ -276,9 +278,13 @@ pub fn predict(FixedArray[Byte], Int32, FixedArray[Byte], Int32, Int32, Int32, I
 
 pub fn prepare_edges(Plane, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Bool, Bool, Bool, Bool, Bool, FixedArray[Byte]) -> (Int32, Int32)
 
+pub fn read_alpha_item(BytesView) -> Item? raise @raster.Refused
+
 pub fn read_headers(Item) -> Headers raise @raster.Refused
 
 pub fn read_item(BytesView) -> Item raise @raster.Refused
+
+pub fn read_sequence_samples(BytesView) -> Array[SequenceSample] raise @raster.Refused
 
 // Errors
 
@@ -448,6 +454,11 @@ pub(all) struct Sequence {
   matrix : Int32
   separate_uv_delta_q : Bool
   film_grain : Bool
+}
+
+pub(all) struct SequenceSample {
+  data : Bytes
+  delay : Int32
 }
 
 pub(all) struct Tile {

@@ -144,6 +144,7 @@ pub impl Codec for BuiltinCodec with fn decode_animation(self, bytes, limits~) {
     Png => @png.decode_animation(bytes, limits~)
     Gif => @gif.decode_animation(bytes, limits~)
     Webp => @webp.decode_animation(bytes, limits~)
+    Avif => @avif.decode_animation(bytes, limits~)
     Tiff => pages_of(@tiff.decode_pages(bytes, limits~))
     Ico | Cur => {
       let entries = @ico.decode_all(bytes, limits~)
