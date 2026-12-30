@@ -55,7 +55,7 @@
     <nav aria-label="Packages">
         <a href="#moonimage" title="Every format, one door">moonimage<span>19</span></a>
         <a href="#raster" title="Pictures and pixels">raster<span>95</span></a>
-        <a href="#avif" title="AVIF">avif<span>49</span></a>
+        <a href="#avif" title="AVIF">avif<span>53</span></a>
         <a href="#bmp" title="Windows bitmap">bmp<span>5</span></a>
         <a href="#dds" title="DirectDraw surface">dds<span>3</span></a>
         <a href="#exr" title="OpenEXR">exr<span>11</span></a>
@@ -1024,6 +1024,15 @@ to preserve the fraction of pixels passing <code>a &gt;= cutoff</code> from leve
       </div>
       <div class="entry">
         <span class="kind">struct</span>
+        <code class="sig"><span class="kw">pub(all) struct</span> SequenceSample</code>
+        <div class="doc"><p>A single sample in an AVIF sequence track: its AV1 OBU payload and frame duration in milliseconds.</p></div>
+        <ul class="fields">
+          <li><b>data</b><span>Bytes</span></li>
+          <li><b>delay</b><span>Int32</span></li>
+        </ul>
+      </div>
+      <div class="entry">
+        <span class="kind">struct</span>
         <code class="sig"><span class="kw">pub(all) struct</span> Tile</code>
         <div class="doc"><p>Everything one tile's decoding needs: the bit reader, the frame's copy of the probability tables, the samples, and the state of the block being read.</p></div>
         <ul class="fields">
@@ -1096,6 +1105,11 @@ to preserve the fraction of pixels passing <code>a &gt;= cutoff</code> from leve
       </div>
       <div class="entry">
         <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> decode_animation(bytes : BytesView, limits? : @raster.Limits) -&gt; @raster.Animation raise @raster.Refused</code>
+        <div class="doc"><p>Decode an AVIF image or animated <code>avis</code> sequence into an <code>@raster.Animation</code>.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
         <code class="sig"><span class="kw">pub fn</span> decode_coefs(msac : Msac, cdf : FixedArray[Int32], a : FixedArray[Int32], a_at : Int32, l : FixedArray[Int32], l_at : Int32, tx : Int32, bs : Int32, plane : Int32, intra : Bool, y_mode : Int32, y_angle : Int32, uv_mode : Int32, reduced_txtp : Bool, lossless : Bool, qidx : Int32, dq_dc : Int32, dq_ac : Int32, cf : FixedArray[Int32], levels : FixedArray[Int32], ss_hor : Int32, ss_ver : Int32, qm_at : Int32) -&gt; CoefResult</code>
         <div class="doc"><p>The coefficient block of one transform: its transform type, its end of block, and the coefficients themselves in the order the transform reads them.</p></div>
       </div>
@@ -1157,12 +1171,22 @@ to preserve the fraction of pixels passing <code>a &gt;= cutoff</code> from leve
       </div>
       <div class="entry">
         <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> read_alpha_item(bytes : BytesView) -&gt; Item? raise @raster.Refused</code>
+        <div class="doc"><p>Read the auxiliary alpha item linked to the primary item via <code>iref</code>/<code>auxl</code> and tagged with the MPEG auxiliary alpha URN in <code>auxC</code>, if present.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
         <code class="sig"><span class="kw">pub fn</span> read_headers(item : Item) -&gt; Headers raise @raster.Refused</code>
       </div>
       <div class="entry">
         <span class="kind">function</span>
         <code class="sig"><span class="kw">pub fn</span> read_item(bytes : BytesView) -&gt; Item raise @raster.Refused</code>
         <div class="doc"><p>The primary AV1 item of an AVIF file.</p></div>
+      </div>
+      <div class="entry">
+        <span class="kind">function</span>
+        <code class="sig"><span class="kw">pub fn</span> read_sequence_samples(bytes : BytesView) -&gt; Array[SequenceSample] raise @raster.Refused</code>
+        <div class="doc"><p>Extract sample payloads and millisecond durations from an <code>avis</code> image sequence track inside <code>moov/trak/mdia/minf/stbl</code>. Returns an empty array if the file has no picture sequence track.</p></div>
       </div>
       <div class="group"><span class="kind">values</span></div>
       <div class="entry">
